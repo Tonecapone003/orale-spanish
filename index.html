@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="¡Órale!">
+<meta name="theme-color" content="#f4a300">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>¡Órale! — Learn Mexican Spanish</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap');
+
+  :root {
+    --verde: #00b140;
+    --rojo: #ce1126;
+    --blanco: #f5f0e8;
+    --oro: #f4a300;
+    --oscuro: #1a1008;
+    --cafe: #3d1f00;
+    --crema: #fff8ec;
+    --gris: #6b5a47;
+    --verde-claro: #e6f9ed;
+    --rojo-claro: #fde8ea;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--oscuro);
+    color: var(--blanco);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(206,17,38,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(0,177,64,0.12) 0%, transparent 50%),
+      repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(244,163,0,0.02) 40px, rgba(244,163,0,0.02) 80px);
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    text-align: center;
+    padding: 2.5rem 1rem 1.5rem;
+    position: relative;
+  }
+  .flag-stripe { display:flex; height:6px; }
+  .flag-stripe div { flex:1; }
+  .stripe-verde { background: var(--verde); }
+  .stripe-blanco { background: var(--blanco); }
+  .stripe-rojo { background: var(--rojo); }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 10vw, 6rem);
+    letter-spacing: 4px;
+    line-height: 1;
+    color: var(--oro);
+    text-shadow: 4px 4px 0 var(--rojo), 8px 8px 0 rgba(0,0,0,0.3);
+    margin: 1rem 0 0.3rem;
+  }
+  .subtitle {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gris);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* ─── SCORE BAR ─── */
+  .scorebar {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    padding: 0.8rem 2rem;
+    background: rgba(255,255,255,0.04);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-val { font-family:'Bebas Neue',sans-serif; font-size:2rem; color:var(--oro); line-height:1; }
+  .stat-lbl { font-size:0.65rem; text-transform:uppercase; letter-spacing:2px; color:var(--gris); }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-wrap { padding: 0.5rem 2rem; }
+  .progress-bar-bg { background: rgba(255,255,255,0.08); border-radius: 999px; height: 6px; overflow:hidden; }
+  .progress-bar-fill { height:100%; background: linear-gradient(90deg, var(--verde), var(--oro)); border-radius:999px; transition: width 0.5s ease; }
+
+  /* ─── MAIN CONTAINER ─── */
+  main { max-width: 780px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+  /* ─── SCREENS ─── */
+  .screen { display:none; animation: fadeUp 0.4s ease; }
+  .screen.active { display:block; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ─── MENU ─── */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .mode-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 1.8rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow:hidden;
+  }
+  .mode-card::before {
+    content:'';
+    position:absolute; inset:0;
+    background: linear-gradient(135deg, var(--accent,var(--verde)), transparent);
+    opacity:0;
+    transition: opacity 0.25s;
+  }
+  .mode-card:hover { transform:translateY(-4px); border-color: var(--accent,var(--verde)); }
+  .mode-card:hover::before { opacity:0.1; }
+  .mode-card .emoji { font-size: 2.5rem; display:block; margin-bottom:0.8rem; }
+  .mode-card h3 { font-size: 1.1rem; font-weight:800; margin-bottom:0.3rem; }
+  .mode-card p { font-size:0.8rem; color:var(--gris); line-height:1.4; }
+  .badge {
+    display:inline-block;
+    background:var(--oro); color:var(--oscuro);
+    font-size:0.6rem; font-weight:800; letter-spacing:1px;
+    padding:2px 7px; border-radius:999px; text-transform:uppercase;
+    margin-top:0.6rem;
+  }
+
+  /* ─── CATEGORY PILLS ─── */
+  .cat-pills { display:flex; flex-wrap:wrap; gap:0.5rem; margin:1.2rem 0; }
+  .pill {
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    cursor:pointer; font-size:0.8rem; font-weight:700;
+    transition: all 0.2s;
+  }
+  .pill.active { background:var(--oro); color:var(--oscuro); border-color:var(--oro); }
+  .pill:hover:not(.active) { border-color: var(--oro); color:var(--oro); }
+
+  /* ─── QUESTION CARD ─── */
+  .q-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 1.2rem;
+    text-align:center;
+    position:relative;
+  }
+  .q-label { font-size:0.7rem; text-transform:uppercase; letter-spacing:2px; color:var(--gris); margin-bottom:0.8rem; }
+  .q-word {
+    font-family:'Bebas Neue',sans-serif;
+    font-size: clamp(2.5rem, 8vw, 4.5rem);
+    color: var(--oro);
+    line-height:1;
+    letter-spacing:2px;
+  }
+  .q-context { font-size:0.9rem; color:var(--gris); margin-top:0.6rem; font-style:italic; }
+  .speak-btn {
+    display:inline-flex; align-items:center; gap:0.4rem;
+    margin-top:1rem;
+    background: rgba(0,177,64,0.15);
+    border: 1px solid rgba(0,177,64,0.4);
+    color: var(--verde);
+    padding: 0.45rem 1.2rem;
+    border-radius:999px;
+    cursor:pointer;
+    font-size:0.85rem; font-weight:700;
+    transition: all 0.2s;
+  }
+  .speak-btn:hover { background:rgba(0,177,64,0.3); }
+  .speak-btn.speaking { animation: pulse 0.8s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* ─── ANSWERS ─── */
+  .answers { display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; }
+  .ans-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    color: var(--blanco);
+    border-radius:14px;
+    padding: 1rem;
+    font-size:0.9rem; font-weight:700;
+    cursor:pointer;
+    transition: all 0.2s;
+    text-align:left;
+    line-height:1.3;
+  }
+  .ans-btn:hover:not(:disabled) { border-color:var(--oro); background:rgba(244,163,0,0.1); transform:translateX(3px); }
+  .ans-btn.correct { background:rgba(0,177,64,0.2); border-color:var(--verde); color:#6effa0; }
+  .ans-btn.wrong { background:rgba(206,17,38,0.2); border-color:var(--rojo); color:#ffa0a0; }
+  .ans-btn:disabled { cursor:default; }
+
+  /* ─── FEEDBACK ─── */
+  .feedback {
+    border-radius:14px;
+    padding:1rem 1.5rem;
+    margin:1rem 0;
+    font-weight:700;
+    font-size:0.95rem;
+    animation: fadeUp 0.3s ease;
+    display:none;
+  }
+  .feedback.show { display:block; }
+  .feedback.correct { background:rgba(0,177,64,0.15); border:1px solid rgba(0,177,64,0.3); color:#6effa0; }
+  .feedback.wrong { background:rgba(206,17,38,0.15); border:1px solid rgba(206,17,38,0.3); color:#ffa0a0; }
+  .feedback .tip { color:rgba(255,255,255,0.65); font-weight:400; font-size:0.85rem; margin-top:0.4rem; }
+
+  /* ─── TYPING GAME ─── */
+  .type-input {
+    width:100%;
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius:14px;
+    color: var(--blanco);
+    font-size:1.1rem; font-weight:700;
+    padding: 0.9rem 1.2rem;
+    outline:none;
+    transition: border-color 0.2s;
+    font-family:'Nunito',sans-serif;
+  }
+  .type-input:focus { border-color: var(--oro); }
+  .type-input.correct { border-color:var(--verde); }
+  .type-input.wrong { border-color:var(--rojo); }
+
+  /* ─── FLASHCARD ─── */
+  .flashcard-wrap { perspective:1000px; margin:1rem 0; cursor:pointer; }
+  .flashcard {
+    position:relative; height:220px;
+    transform-style:preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position:absolute; inset:0;
+    backface-visibility:hidden;
+    border-radius:20px;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    padding:2rem;
+    text-align:center;
+  }
+  .card-front { background:linear-gradient(135deg, rgba(244,163,0,0.15), rgba(206,17,38,0.1)); border:1px solid rgba(244,163,0,0.3); }
+  .card-back { background:linear-gradient(135deg, rgba(0,177,64,0.15), rgba(0,100,40,0.1)); border:1px solid rgba(0,177,64,0.3); transform:rotateY(180deg); }
+  .card-hint { font-size:0.7rem; text-transform:uppercase; letter-spacing:2px; color:var(--gris); margin-bottom:0.8rem; }
+  .card-word { font-family:'Bebas Neue',sans-serif; font-size:3.5rem; color:var(--oro); }
+  .card-sub { font-size:0.85rem; color:var(--gris); margin-top:0.5rem; font-style:italic; }
+  .card-meaning { font-size:1.3rem; font-weight:800; color:#6effa0; }
+  .card-example { font-size:0.85rem; color:rgba(255,255,255,0.6); margin-top:0.6rem; font-style:italic; }
+
+  .fc-controls { display:flex; gap:0.8rem; justify-content:center; margin-top:1rem; }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display:inline-flex; align-items:center; gap:0.5rem;
+    padding: 0.75rem 1.8rem;
+    border-radius:999px;
+    font-weight:800; font-size:0.95rem;
+    cursor:pointer; border:none;
+    transition: all 0.2s;
+    letter-spacing:0.5px;
+  }
+  .btn-primary { background:var(--oro); color:var(--oscuro); }
+  .btn-primary:hover { background:#fdb82a; transform:translateY(-2px); box-shadow:0 6px 20px rgba(244,163,0,0.3); }
+  .btn-secondary { background:rgba(255,255,255,0.08); color:var(--blanco); border:1px solid rgba(255,255,255,0.15); }
+  .btn-secondary:hover { background:rgba(255,255,255,0.15); }
+  .btn-verde { background:var(--verde); color:#fff; }
+  .btn-verde:hover { background:#00c94a; transform:translateY(-2px); }
+  .btn-rojo { background:var(--rojo); color:#fff; }
+  .btn-rojo:hover { background:#e8142b; transform:translateY(-2px); }
+  .btn-sm { padding:0.5rem 1.1rem; font-size:0.8rem; }
+
+  .btn-row { display:flex; gap:0.8rem; justify-content:center; flex-wrap:wrap; margin-top:1rem; }
+
+  /* ─── RESULTS ─── */
+  .results-score {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:6rem; line-height:1;
+    text-align:center;
+    color:var(--oro);
+    text-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+  }
+  .results-grade { font-size:1.2rem; font-weight:800; text-align:center; margin-bottom:1.5rem; }
+
+  .review-list { display:flex; flex-direction:column; gap:0.6rem; margin:1rem 0; max-height:250px; overflow-y:auto; }
+  .review-item {
+    display:flex; align-items:flex-start; gap:0.8rem;
+    background:rgba(255,255,255,0.04);
+    border-radius:10px; padding:0.7rem 1rem;
+    font-size:0.85rem;
+  }
+  .review-item .rv-word { font-weight:800; color:var(--oro); min-width:100px; }
+  .review-item .rv-meaning { color:rgba(255,255,255,0.7); }
+  .review-item .rv-icon { flex-shrink:0; }
+
+  /* ─── PHRASEBOOK ─── */
+  .phrase-list { display:flex; flex-direction:column; gap:0.7rem; }
+  .phrase-item {
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:14px;
+    padding:1rem 1.2rem;
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  }
+  .phrase-item:hover { border-color:rgba(244,163,0,0.3); }
+  .phrase-es { font-weight:800; color:var(--blanco); font-size:1rem; }
+  .phrase-en { font-size:0.8rem; color:var(--gris); margin-top:0.2rem; }
+  .phrase-tag { font-size:0.65rem; background:rgba(244,163,0,0.15); color:var(--oro); padding:2px 7px; border-radius:999px; font-weight:700; }
+
+  /* ─── SECTION TITLE ─── */
+  .sec-title {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:1.8rem; letter-spacing:2px;
+    color:var(--oro); margin-bottom:0.3rem;
+  }
+  .sec-sub { font-size:0.85rem; color:var(--gris); margin-bottom:1rem; }
+
+  /* ─── NAV ─── */
+  nav {
+    display:flex; flex-wrap:wrap; gap:0.5rem;
+    padding:0.8rem 1rem;
+    justify-content:center;
+    border-bottom:1px solid rgba(255,255,255,0.05);
+  }
+  .nav-btn {
+    background:transparent; border:1px solid rgba(255,255,255,0.1);
+    color:var(--gris); border-radius:999px;
+    padding:0.35rem 1rem; font-size:0.78rem; font-weight:700;
+    cursor:pointer; letter-spacing:0.5px;
+    transition:all 0.2s;
+  }
+  .nav-btn:hover, .nav-btn.active { background:rgba(244,163,0,0.15); color:var(--oro); border-color:rgba(244,163,0,0.4); }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:rgba(255,255,255,0.05); }
+  ::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.2); border-radius:3px; }
+
+  /* ─── STREAK ─── */
+  .streak-fire { font-size:1.2rem; }
+  
+  .correct-anim {
+    position:fixed; pointer-events:none; z-index:9999;
+    font-size:2rem; top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    animation: popUp 1s ease forwards;
+    text-align:center;
+  }
+  @keyframes popUp {
+    0%{opacity:0;transform:translate(-50%,-60%) scale(0.5)}
+    30%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}
+    70%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-40%) scale(0.9)}
+  }
+</style>
+</head>
+<body>
+
+<div class="flag-stripe"><div class="stripe-verde"></div><div class="stripe-blanco"></div><div class="stripe-rojo"></div></div>
+
+<header>
+  <h1>¡ÓRALE!</h1>
+  <p class="subtitle">Learn Mexican Spanish — Including the Good Slang</p>
+</header>
+
+<div class="scorebar">
+  <div class="stat"><div class="stat-val" id="sc-score">0</div><div class="stat-lbl">Score</div></div>
+  <div class="stat"><div class="stat-val" id="sc-streak">0 <span class="streak-fire">🔥</span></div><div class="stat-lbl">Streak</div></div>
+  <div class="stat"><div class="stat-val" id="sc-correct">0</div><div class="stat-lbl">Correct</div></div>
+  <div class="stat"><div class="stat-val" id="sc-total">0</div><div class="stat-lbl">Answered</div></div>
+</div>
+
+<nav>
+  <button class="nav-btn active" onclick="showScreen('menu')">🏠 Home</button>
+  <button class="nav-btn" onclick="showScreen('phrasebook')">📖 Phrasebook</button>
+  <button class="nav-btn" onclick="showScreen('flashcards')">🃏 Flashcards</button>
+</nav>
+
+<div class="progress-wrap" id="progress-wrap" style="display:none">
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+</div>
+
+<main>
+
+<!-- MENU -->
+<div class="screen active" id="screen-menu">
+  <div style="text-align:center; margin-bottom:1.5rem;">
+    <div class="sec-title">¿Qué onda? Pick your game mode</div>
+    <div class="sec-sub">Choose how you want to learn today, güey</div>
+  </div>
+  <div class="menu-grid">
+    <div class="mode-card" style="--accent:var(--oro)" onclick="startGame('mcq')">
+      <span class="emoji">🎯</span>
+      <h3>Multiple Choice</h3>
+      <p>Pick the correct meaning from 4 options. Fast and fun.</p>
+      <div class="badge">Classic</div>
+    </div>
+    <div class="mode-card" style="--accent:var(--verde)" onclick="startGame('type')">
+      <span class="emoji">⌨️</span>
+      <h3>Type It Out</h3>
+      <p>Type the English meaning from memory. Harder mode.</p>
+      <div class="badge">Challenge</div>
+    </div>
+    <div class="mode-card" style="--accent:var(--rojo)" onclick="startGame('reverse')">
+      <span class="emoji">🔄</span>
+      <h3>Reverse Quiz</h3>
+      <p>See the English — pick the Spanish slang or phrase.</p>
+      <div class="badge">Reverse</div>
+    </div>
+    <div class="mode-card" style="--accent:#9b59b6" onclick="showScreen('flashcards')">
+      <span class="emoji">🃏</span>
+      <h3>Flashcards</h3>
+      <p>Flip cards to study at your own pace with audio.</p>
+      <div class="badge">Study</div>
+    </div>
+  </div>
+
+  <div style="margin-top:2rem;">
+    <div class="sec-title" style="font-size:1.3rem;">Filter by Category</div>
+    <div class="cat-pills" id="menu-cats"></div>
+  </div>
+</div>
+
+<!-- MCQ / REVERSE GAME -->
+<div class="screen" id="screen-mcq">
+  <div class="q-card">
+    <div class="q-label" id="mcq-label">Translate this word</div>
+    <div class="q-word" id="mcq-word">—</div>
+    <div class="q-context" id="mcq-context"></div>
+    <button class="speak-btn" id="mcq-speak" onclick="speak(currentWord.es, this)">🔊 Listen</button>
+  </div>
+  <div class="answers" id="mcq-answers"></div>
+  <div class="feedback" id="mcq-feedback"></div>
+  <div class="btn-row" id="mcq-next-row" style="display:none">
+    <button class="btn btn-primary" onclick="nextQuestion()">Next ➜</button>
+    <button class="btn btn-secondary btn-sm" onclick="showScreen('menu')">← Menu</button>
+  </div>
+  <div style="text-align:center; margin-top:0.8rem; font-size:0.8rem; color:var(--gris)" id="mcq-counter"></div>
+</div>
+
+<!-- TYPE GAME -->
+<div class="screen" id="screen-type">
+  <div class="q-card">
+    <div class="q-label">Type the English meaning</div>
+    <div class="q-word" id="type-word">—</div>
+    <div class="q-context" id="type-context"></div>
+    <button class="speak-btn" id="type-speak" onclick="speak(currentWord.es, this)">🔊 Listen</button>
+  </div>
+  <input class="type-input" id="type-input" placeholder="Type meaning in English..." autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')checkType()">
+  <div class="feedback" id="type-feedback"></div>
+  <div class="btn-row" style="margin-top:0.8rem;">
+    <button class="btn btn-primary" id="type-submit" onclick="checkType()">Check ✓</button>
+    <button class="btn btn-secondary btn-sm" onclick="showScreen('menu')">← Menu</button>
+  </div>
+  <div style="text-align:center; margin-top:0.8rem; font-size:0.8rem; color:var(--gris)" id="type-counter"></div>
+</div>
+
+<!-- FLASHCARDS -->
+<div class="screen" id="screen-flashcards">
+  <div class="sec-title">🃏 Flashcards</div>
+  <div class="sec-sub">Tap the card to flip it. Use arrows to navigate.</div>
+
+  <div style="margin-bottom:1rem;"><div class="cat-pills" id="fc-cats"></div></div>
+
+  <div class="flashcard-wrap" onclick="flipCard()">
+    <div class="flashcard" id="flashcard">
+      <div class="card-face card-front">
+        <div class="card-hint">Spanish — tap to reveal</div>
+        <div class="card-word" id="fc-word">—</div>
+        <div class="card-sub" id="fc-cat">—</div>
+        <button class="speak-btn" style="margin-top:0.8rem" onclick="event.stopPropagation();speak(fcWord(), this)">🔊 Listen</button>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-hint">English meaning</div>
+        <div class="card-meaning" id="fc-meaning">—</div>
+        <div class="card-example" id="fc-example">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fc-controls">
+    <button class="btn btn-secondary" onclick="fcNav(-1)">← Prev</button>
+    <span style="color:var(--gris);font-size:0.85rem;align-self:center" id="fc-counter">1 / 1</span>
+    <button class="btn btn-secondary" onclick="fcNav(1)">Next →</button>
+  </div>
+  <div class="btn-row" style="margin-top:0.5rem;">
+    <button class="btn btn-primary btn-sm" onclick="shuffleFC()">🔀 Shuffle</button>
+    <button class="btn btn-secondary btn-sm" onclick="showScreen('menu')">← Menu</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="screen" id="screen-results">
+  <div style="text-align:center; padding:1rem 0;">
+    <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:3px; color:var(--gris); margin-bottom:0.5rem;">Game Over</div>
+    <div class="results-score" id="res-score">0</div>
+    <div class="results-grade" id="res-grade">—</div>
+  </div>
+  <div class="review-list" id="review-list"></div>
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="restartGame()">🔁 Play Again</button>
+    <button class="btn btn-secondary" onclick="showScreen('menu')">← Menu</button>
+  </div>
+</div>
+
+<!-- PHRASEBOOK -->
+<div class="screen" id="screen-phrasebook">
+  <div class="sec-title">📖 Phrasebook</div>
+  <div class="sec-sub">Essential Mexican Spanish phrases & slang — tap 🔊 to hear</div>
+  <div class="cat-pills" id="pb-cats"></div>
+  <div class="phrase-list" id="phrase-list"></div>
+</div>
+
+</main>
+
+<script>
+// ───────────────────────────────────────────────
+// DATA
+// ───────────────────────────────────────────────
+const vocab = [
+  // SLANG
+  {es:"¡Órale!", en:"All right! / Let's go! / Wow!", cat:"Slang", ex:"¡Órale, ya vámonos! (All right, let's go already!)"},
+  {es:"¡Qué onda?", en:"What's up? / What's going on?", cat:"Slang", ex:"¡Qué onda, carnal! (What's up, bro!)"},
+  {es:"Chido/a", en:"Cool / Awesome / Nice", cat:"Slang", ex:"Ese coche está bien chido. (That car is really cool.)"},
+  {es:"Güey / Wey", en:"Dude / Buddy / Man", cat:"Slang", ex:"¿Qué pasó, güey? (What happened, dude?)"},
+  {es:"Chamba", en:"Work / Job / Hustle", cat:"Slang", ex:"Tengo mucha chamba hoy. (I have a lot of work today.)"},
+  {es:"No manches", en:"No way! / You're kidding me!", cat:"Slang", ex:"¡No manches, no puede ser! (No way, that can't be!)"},
+  {es:"Chafa", en:"Cheap / Low quality / Crappy", cat:"Slang", ex:"Este teléfono está bien chafa. (This phone is total junk.)"},
+  {es:"Neta", en:"The truth / For real", cat:"Slang", ex:"¿Neta? ¿Me lo juras? (For real? You swear?)"},
+  {es:"Carnal", en:"Bro / Close friend / Brother", cat:"Slang", ex:"Ese es mi carnal desde la infancia. (That's my bro since childhood.)"},
+  {es:"Pedo", en:"Problem / Situation / Issue (slang)", cat:"Slang", ex:"¿Cuál es tu pedo? (What's your problem?)"},
+  {es:"Ahorita", en:"Right now / In a moment (vague)", cat:"Slang", ex:"Ahorita vengo. (I'll be right back — could mean minutes or hours!)"},
+  {es:"Chavo/a", en:"Kid / Young person / Dude", cat:"Slang", ex:"Ese chavo es bien listo. (That kid is really smart.)"},
+  {es:"Fresa", en:"Snobby / Preppy / Stuck-up", cat:"Slang", ex:"No seas tan fresa. (Don't be such a snob.)"},
+  {es:"Mañoso/a", en:"Sneaky / Crafty / Picky", cat:"Slang", ex:"Ese niño está muy mañoso. (That kid is being very picky.)"},
+  {es:"Cuate", en:"Twin / Buddy / Pal", cat:"Slang", ex:"Es mi cuate de toda la vida. (He's my lifelong buddy.)"},
+  {es:"Estar crudo/a", en:"To be hungover", cat:"Slang", ex:"Estoy bien crudo después de anoche. (I'm super hungover after last night.)"},
+  {es:"Chingón/a", en:"Badass / Awesome / Excellent", cat:"Slang", ex:"Ese tipo es bien chingón en la cocina. (That guy is a total badass in the kitchen.)"},
+  {es:"Mole", en:"Thick sauce / Complex dish / Mess (slang)", cat:"Slang", ex:"Se hizo un mole de todo. (It became a big mess of everything.)"},
+  {es:"Qué bárbaro", en:"Wow! / How crazy! / Incredible!", cat:"Slang", ex:"¡Qué bárbaro, cómo creció! (Wow, look how he grew!)"},
+  {es:"Echar aguas", en:"Keep watch / Be on the lookout", cat:"Slang", ex:"Échame aguas, ya vienen. (Keep watch, they're coming.)"},
+
+  // GREETINGS
+  {es:"¿Qué pasó?", en:"What happened? / What's up?", cat:"Greetings", ex:"¿Qué pasó, compa? (What's up, buddy?)"},
+  {es:"¿Cómo estás?", en:"How are you? (informal)", cat:"Greetings", ex:"¿Cómo estás, amigo? (How are you, friend?)"},
+  {es:"Mucho gusto", en:"Nice to meet you", cat:"Greetings", ex:"Mucho gusto en conocerte. (Nice to meet you.)"},
+  {es:"¿Cómo te llamas?", en:"What's your name?", cat:"Greetings", ex:"Oye, ¿cómo te llamas? (Hey, what's your name?)"},
+  {es:"Hasta luego", en:"Goodbye / See you later", cat:"Greetings", ex:"Bueno, hasta luego. (Well, goodbye.)"},
+  {es:"Con permiso", en:"Excuse me (to pass) / Pardon", cat:"Greetings", ex:"Con permiso, voy pasando. (Excuse me, I'm passing through.)"},
+  {es:"Buenas", en:"Hi / Hey (short greeting)", cat:"Greetings", ex:"Buenas, ¿todo bien? (Hey, everything good?)"},
+
+  // FOOD & DRINK
+  {es:"Antojos", en:"Cravings / Street food snacks", cat:"Food", ex:"Tengo muchos antojos. (I have so many cravings.)"},
+  {es:"Botana", en:"Snack / Appetizer", cat:"Food", ex:"Ponme una botana mientras espero. (Give me a snack while I wait.)"},
+  {es:"La cuenta, por favor", en:"The check/bill, please", cat:"Food", ex:"Oiga, ¿me trae la cuenta, por favor? (Excuse me, can you bring the bill?)"},
+  {es:"Para llevar", en:"To go / Takeaway", cat:"Food", ex:"¿Me lo pone para llevar? (Can you pack it to go?)"},
+  {es:"Está muy rico/a", en:"It's very delicious", cat:"Food", ex:"¡Está muy rica la salsa! (The salsa is very delicious!)"},
+  {es:"Chela", en:"Beer (slang)", cat:"Food", ex:"¿Echamos unas chelas? (Shall we have some beers?)"},
+
+  // DIRECTIONS & TRANSPORT
+  {es:"¿Dónde queda?", en:"Where is it located?", cat:"Getting Around", ex:"¿Dónde queda el metro? (Where is the metro?)"},
+  {es:"A la vuelta", en:"Around the corner / On the way back", cat:"Getting Around", ex:"Está a la vuelta. (It's around the corner.)"},
+  {es:"Camión", en:"Bus (in Mexico)", cat:"Getting Around", ex:"¿A qué hora sale el camión? (What time does the bus leave?)"},
+  {es:"¿Cuánto cuesta?", en:"How much does it cost?", cat:"Getting Around", ex:"¿Cuánto cuesta el boleto? (How much is the ticket?)"},
+  {es:"Derecho", en:"Straight ahead", cat:"Getting Around", ex:"Siga derecho dos cuadras. (Go straight two blocks.)"},
+
+  // EMOTIONS & REACTIONS
+  {es:"Me late", en:"I like it / Sounds good to me", cat:"Reactions", ex:"Me late la idea. (I like the idea.)"},
+  {es:"Me cae bien", en:"I like them (as a person)", cat:"Reactions", ex:"Tu amigo me cae muy bien. (I really like your friend.)"},
+  {es:"Me vale", en:"I don't care / Whatever", cat:"Reactions", ex:"Me vale lo que digan. (I don't care what they say.)"},
+  {es:"¡Aguas!", en:"Watch out! / Careful!", cat:"Reactions", ex:"¡Aguas con ese escalón! (Watch out for that step!)"},
+  {es:"Qué padre", en:"How cool / How awesome", cat:"Reactions", ex:"¡Qué padre está tu casa! (Your house is so cool!)"},
+  {es:"Estar hasta la madre", en:"To be fed up / At one's limit", cat:"Reactions", ex:"Ya estoy hasta la madre de esperar. (I'm fed up with waiting.)"},
+];
+
+const categories = [...new Set(vocab.map(v => v.cat))];
+
+// ───────────────────────────────────────────────
+// STATE
+// ───────────────────────────────────────────────
+let score = 0, streak = 0, correct = 0, total = 0;
+let gameMode = 'mcq', selectedCat = 'All';
+let gameQueue = [], qIdx = 0, currentWord = null;
+let answered = false;
+let reviewItems = [];
+let fcIndex = 0, fcList = [], fcCat = 'All', fcFlipped = false;
+
+// ───────────────────────────────────────────────
+// SPEECH
+// ───────────────────────────────────────────────
+function speak(text, btn) {
+  if (!window.speechSynthesis) { alert("Your browser doesn't support speech synthesis."); return; }
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'es-MX';
+  utt.rate = 0.85;
+  utt.pitch = 1;
+  // Try to get a Spanish voice
+  const voices = window.speechSynthesis.getVoices();
+  const mxVoice = voices.find(v => v.lang === 'es-MX') || voices.find(v => v.lang.startsWith('es'));
+  if (mxVoice) utt.voice = mxVoice;
+  if (btn) {
+    btn.classList.add('speaking');
+    utt.onend = () => btn.classList.remove('speaking');
+  }
+  window.speechSynthesis.speak(utt);
+}
+// Preload voices
+if (window.speechSynthesis) { window.speechSynthesis.onvoiceschanged = () => {}; window.speechSynthesis.getVoices(); }
+
+function fcWord() { return fcList[fcIndex]?.es || ''; }
+
+// ───────────────────────────────────────────────
+// SCREENS
+// ───────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (id === 'menu') { document.querySelectorAll('.nav-btn')[0].classList.add('active'); }
+  if (id === 'phrasebook') { document.querySelectorAll('.nav-btn')[1].classList.add('active'); renderPhrasebook(); }
+  if (id === 'flashcards') { document.querySelectorAll('.nav-btn')[2].classList.add('active'); initFC(); }
+  document.getElementById('progress-wrap').style.display = (id === 'mcq' || id === 'type') ? 'block' : 'none';
+}
+
+// ───────────────────────────────────────────────
+// MENU SETUP
+// ───────────────────────────────────────────────
+function renderCatPills(containerId, currentCat, onChange) {
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML = '';
+  ['All', ...categories].forEach(cat => {
+    const p = document.createElement('div');
+    p.className = 'pill' + (cat === currentCat ? ' active' : '');
+    p.textContent = cat;
+    p.onclick = () => { onChange(cat); renderCatPills(containerId, cat, onChange); };
+    wrap.appendChild(p);
+  });
+}
+
+renderCatPills('menu-cats', 'All', cat => { selectedCat = cat; });
+renderCatPills('fc-cats', 'All', cat => { fcCat = cat; initFC(); });
+renderCatPills('pb-cats', 'All', cat => { renderPhrasebook(cat); });
+
+// ───────────────────────────────────────────────
+// GAME START
+// ───────────────────────────────────────────────
+function getPool() {
+  const pool = selectedCat === 'All' ? vocab : vocab.filter(v => v.cat === selectedCat);
+  return shuffle([...pool]).slice(0, 15);
+}
+
+function shuffle(arr) { for (let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
+
+function startGame(mode) {
+  gameMode = mode;
+  gameQueue = getPool();
+  qIdx = 0; reviewItems = []; answered = false;
+  updateScoreBar();
+  showScreen(mode === 'type' ? 'type' : 'mcq');
+  document.getElementById('mcq-label').textContent = mode === 'reverse' ? 'Find the Spanish word' : 'What does this mean?';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (qIdx >= gameQueue.length) { showResults(); return; }
+  answered = false;
+  currentWord = gameQueue[qIdx];
+  const prog = (qIdx / gameQueue.length) * 100;
+  document.getElementById('progress-fill').style.width = prog + '%';
+
+  if (gameMode === 'type') {
+    document.getElementById('type-word').textContent = currentWord.es;
+    document.getElementById('type-context').textContent = currentWord.ex || '';
+    document.getElementById('type-counter').textContent = `Question ${qIdx+1} of ${gameQueue.length}`;
+    document.getElementById('type-input').value = '';
+    document.getElementById('type-input').className = 'type-input';
+    document.getElementById('type-input').disabled = false;
+    const fb = document.getElementById('type-feedback');
+    fb.className = 'feedback'; fb.innerHTML = '';
+    document.getElementById('type-submit').textContent = 'Check ✓';
+    document.getElementById('type-submit').onclick = checkType;
+    document.getElementById('type-input').focus();
+    document.getElementById('type-speak').onclick = () => speak(currentWord.es, document.getElementById('type-speak'));
+  } else {
+    const displayKey = gameMode === 'reverse' ? currentWord.en : currentWord.es;
+    document.getElementById('mcq-word').textContent = displayKey;
+    document.getElementById('mcq-context').textContent = gameMode === 'reverse' ? '' : (currentWord.ex || '');
+    document.getElementById('mcq-counter').textContent = `Question ${qIdx+1} of ${gameQueue.length}`;
+    document.getElementById('mcq-speak').style.display = gameMode === 'reverse' ? 'none' : 'inline-flex';
+    document.getElementById('mcq-speak').onclick = () => speak(currentWord.es, document.getElementById('mcq-speak'));
+
+    const fb = document.getElementById('mcq-feedback');
+    fb.className = 'feedback'; fb.innerHTML = '';
+    document.getElementById('mcq-next-row').style.display = 'none';
+
+    // Build options
+    const pool = vocab.filter(v => v !== currentWord);
+    const distractors = shuffle(pool).slice(0, 3);
+    const options = shuffle([currentWord, ...distractors]);
+    const wrap = document.getElementById('mcq-answers');
+    wrap.innerHTML = '';
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'ans-btn';
+      btn.textContent = gameMode === 'reverse' ? opt.es : opt.en;
+      btn.onclick = () => checkMCQ(opt, btn);
+      wrap.appendChild(btn);
+    });
+  }
+}
+
+// ───────────────────────────────────────────────
+// MCQ CHECK
+// ───────────────────────────────────────────────
+function checkMCQ(chosen, btn) {
+  if (answered) return;
+  answered = true;
+  total++;
+  const isCorrect = chosen === currentWord;
+  const fb = document.getElementById('mcq-feedback');
+
+  // Color all buttons
+  document.querySelectorAll('.ans-btn').forEach(b => {
+    b.disabled = true;
+    const val = gameMode === 'reverse' ? b.textContent : b.textContent;
+    const matches = gameMode === 'reverse' ? val === currentWord.es : val === currentWord.en;
+    if (matches) b.classList.add('correct');
+  });
+  if (!isCorrect) btn.classList.add('wrong');
+
+  if (isCorrect) {
+    correct++;
+    streak++;
+    score += Math.max(10, 20 - (streak > 5 ? 0 : 5-streak));
+    fb.className = 'feedback correct show';
+    fb.innerHTML = randomPraise() + `<div class="tip">💡 ${currentWord.ex}</div>`;
+    showPopup('✅ ¡Correcto!');
+  } else {
+    streak = 0;
+    fb.className = 'feedback wrong show';
+    fb.innerHTML = `❌ Not quite! The answer is <strong>${gameMode === 'reverse' ? currentWord.es : currentWord.en}</strong><div class="tip">💡 ${currentWord.ex}</div>`;
+  }
+
+  reviewItems.push({word: currentWord, correct: isCorrect});
+  updateScoreBar();
+  document.getElementById('mcq-next-row').style.display = 'flex';
+}
+
+// ───────────────────────────────────────────────
+// TYPE CHECK
+// ───────────────────────────────────────────────
+function checkType() {
+  if (answered) { nextQuestion(); return; }
+  const input = document.getElementById('type-input');
+  const val = input.value.trim().toLowerCase();
+  const expected = currentWord.en.toLowerCase();
+  // Fuzzy: accept if any keyword matches
+  const keywords = expected.split(/[\s\/\!\.\,]+/).filter(w=>w.length>2);
+  const isCorrect = expected.includes(val) || val.includes(keywords[0]) || keywords.some(k => val.includes(k));
+  answered = true; total++;
+
+  const fb = document.getElementById('type-feedback');
+  input.disabled = true;
+
+  if (isCorrect) {
+    correct++; streak++;
+    score += 25;
+    input.className = 'type-input correct';
+    fb.className = 'feedback correct show';
+    fb.innerHTML = randomPraise() + `<div class="tip">💡 ${currentWord.ex}</div>`;
+    showPopup('✅ ¡Correcto!');
+  } else {
+    streak = 0;
+    input.className = 'type-input wrong';
+    fb.className = 'feedback wrong show';
+    fb.innerHTML = `❌ The answer was: <strong>${currentWord.en}</strong><div class="tip">💡 ${currentWord.ex}</div>`;
+  }
+
+  reviewItems.push({word: currentWord, correct: isCorrect});
+  updateScoreBar();
+  const btn = document.getElementById('type-submit');
+  btn.textContent = 'Next ➜';
+  btn.onclick = nextQuestion;
+}
+
+function nextQuestion() { qIdx++; renderQuestion(); }
+
+function randomPraise() {
+  const opts = ["¡Órale! 🎉 ", "¡Chido! 🔥 ", "¡Qué padre! ⭐ ", "¡Eso mero! 💪 ", "¡Arriba! 🌟 "];
+  return opts[Math.floor(Math.random()*opts.length)];
+}
+
+// ───────────────────────────────────────────────
+// RESULTS
+// ───────────────────────────────────────────────
+function showResults() {
+  showScreen('results');
+  const pct = Math.round((correct / total) * 100) || 0;
+  document.getElementById('res-score').textContent = score;
+  let grade = pct >= 90 ? '🌟 ¡Eres un chingón! Expert level!' :
+              pct >= 70 ? '🔥 ¡Muy chido! Great job!' :
+              pct >= 50 ? '💪 ¡Órale! Keep practicing!' : '📚 ¡No manches! More study needed!';
+  document.getElementById('res-grade').textContent = `${pct}% correct — ${grade}`;
+
+  const list = document.getElementById('review-list');
+  list.innerHTML = '';
+  reviewItems.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    div.innerHTML = `<span class="rv-icon">${r.correct ? '✅' : '❌'}</span><span class="rv-word">${r.word.es}</span><span class="rv-meaning">${r.word.en}</span>`;
+    list.appendChild(div);
+  });
+}
+
+function restartGame() { startGame(gameMode); }
+
+// ───────────────────────────────────────────────
+// SCORE BAR
+// ───────────────────────────────────────────────
+function updateScoreBar() {
+  document.getElementById('sc-score').textContent = score;
+  document.getElementById('sc-streak').innerHTML = streak + ' <span class="streak-fire">🔥</span>';
+  document.getElementById('sc-correct').textContent = correct;
+  document.getElementById('sc-total').textContent = total;
+}
+
+// ───────────────────────────────────────────────
+// POPUP
+// ───────────────────────────────────────────────
+function showPopup(text) {
+  const el = document.createElement('div');
+  el.className = 'correct-anim';
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
+// ───────────────────────────────────────────────
+// FLASHCARDS
+// ───────────────────────────────────────────────
+function initFC() {
+  fcList = fcCat === 'All' ? [...vocab] : vocab.filter(v => v.cat === fcCat);
+  fcIndex = 0; fcFlipped = false;
+  renderFC();
+}
+
+function renderFC() {
+  if (!fcList.length) return;
+  const w = fcList[fcIndex];
+  document.getElementById('fc-word').textContent = w.es;
+  document.getElementById('fc-cat').textContent = w.cat;
+  document.getElementById('fc-meaning').textContent = w.en;
+  document.getElementById('fc-example').textContent = w.ex || '';
+  document.getElementById('fc-counter').textContent = `${fcIndex+1} / ${fcList.length}`;
+  const card = document.getElementById('flashcard');
+  card.classList.remove('flipped');
+  fcFlipped = false;
+}
+
+function flipCard() {
+  const card = document.getElementById('flashcard');
+  fcFlipped = !fcFlipped;
+  card.classList.toggle('flipped', fcFlipped);
+}
+
+function fcNav(dir) {
+  fcIndex = (fcIndex + dir + fcList.length) % fcList.length;
+  renderFC();
+}
+
+function shuffleFC() {
+  fcList = shuffle([...fcList]);
+  fcIndex = 0;
+  renderFC();
+}
+
+// ───────────────────────────────────────────────
+// PHRASEBOOK
+// ───────────────────────────────────────────────
+function renderPhrasebook(cat) {
+  if (cat) renderCatPills('pb-cats', cat, renderPhrasebook);
+  const activeCat = cat || selectedPBCat || 'All';
+  selectedPBCat = activeCat;
+  const pool = activeCat === 'All' ? vocab : vocab.filter(v => v.cat === activeCat);
+  const list = document.getElementById('phrase-list');
+  list.innerHTML = '';
+  pool.forEach(w => {
+    const div = document.createElement('div');
+    div.className = 'phrase-item';
+    div.innerHTML = `
+      <div>
+        <div class="phrase-es">${w.es}</div>
+        <div class="phrase-en">${w.en}</div>
+        ${w.ex ? `<div class="phrase-en" style="margin-top:3px;font-style:italic;color:rgba(255,255,255,0.4)">${w.ex}</div>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.4rem;align-items:flex-end;">
+        <span class="phrase-tag">${w.cat}</span>
+        <button class="speak-btn btn-sm" style="margin:0" onclick="speak('${w.es.replace(/'/g,"\\'")}', this)">🔊</button>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+let selectedPBCat = 'All';
+
+// Init
+renderPhrasebook('All');
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/service-worker.js")
+      .then(reg => console.log("✅ SW registered:", reg.scope))
+      .catch(err => console.warn("SW registration failed:", err));
+  });
+}
+</script>
+</body>
+</html>
